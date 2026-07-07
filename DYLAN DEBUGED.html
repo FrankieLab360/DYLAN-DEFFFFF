@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dylan Max &CO - Corsa ai 1000 miliardi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg-main: #090a0d;
+    --bg-panel: #12151b;
+    --bg-panel-alt: #171b23;
+    --text-main: #e6eaee;
+    --text-muted: #6c7684;
+    --border: #232833;
+
+    --primary: #4da3ff;
+    --primary-hover: #7cbeff;
+
+    --success: #2ad9c4;
+    --success-bg: rgba(42, 217, 196, 0.07);
+
+    --danger: #ff4d63;
+    --danger-bg: rgba(255, 77, 99, 0.07);
+
+    --warning: #e0a13d;
+    --warning-bg: rgba(224, 161, 61, 0.07);
+
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .hidden { display: none !important; }
+
+  body {
+    background: radial-gradient(ellipse at 50% -20%, #10141c 0%, #090a0d 60%);
+    color: var(--text-main);
+    font-family: var(--font-display);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  #app {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100vh;
+  }
+
+  /* ---------- HEADER E WEALTH TRACKER ---------- */
+  .top-section {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  h1 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--text-main);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  h1::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--danger);
+    box-shadow: 0 0 5px var(--danger);
+    animation: statusPulse 2.6s ease-in-out infinite;
+  }
+
+  @keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+  
+  h1 span { color: var(--primary); }
+
+  .wealth-tracker {
+    width: 100%;
+    max-width: 800px;
+    background: var(--bg-panel);
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--danger);
+  }
+
+  .wealth-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 8px;
+  }
+
+  .wealth-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .wealth-value {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--danger);
+    line-height: 1;
+  }
+
+  .bar-outer {
+    height: 6px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .bar-inner {
+    height: 100%;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), background 0.6s ease;
+  }
+
+  /* ---------- PLANCIA (BOARD) ---------- */
+  .board-section {
+    flex: 0 1 38vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr); /* 3 righe da 11 = 33 caselle */
+    gap: 5px;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cell {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 2px;
+    text-align: center;
+    position: relative;
+    transition: all 0.25s ease;
+  }
+
+  .cell .emoji { font-size: clamp(0.95rem, 1.6vw, 1.7rem); margin-bottom: 2px; filter: grayscale(0.15); }
+  .cell .name {
+    font-size: 0.56rem;
+    font-weight: 600;
+    line-height: 1.05;
+    color: var(--text-main);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cell .lvl {
+    font-family: var(--font-mono);
+    margin-top: auto;
+    font-size: 0.6rem;
+    font-weight: 600;
+    padding: 1px 5px;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+  }
+
+  /* Stati delle caselle */
+  .cell.owned {
+    border-color: rgba(255, 77, 99, 0.3);
+    background: var(--danger-bg);
+  }
+  .cell.owned .lvl { color: var(--danger); border-color: rgba(255, 77, 99, 0.35); }
+
+  .cell.liberated {
+    border-color: var(--success);
+    background: var(--success-bg);
+  }
+  .cell.liberated .lvl { color: var(--success); border-color: rgba(42, 217, 196, 0.35); }
+  .cell.liberated::after {
+    content: "";
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 4px; height: 4px;
+    background: var(--success);
+  }
+
+  .cell.current-pos {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(77, 163, 255, 0.22);
+    transform: scale(1.05);
+    z-index: 10;
+  }
+
+  /* ---------- PANNELLO INFERIORE ---------- */
+  .bottom-section {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: auto;
+  }
+
+  .panel-title {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .panel-title::before { content: "// "; color: var(--primary); }
+
+  /* Risorse (Sinistra) */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .res-box {
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border);
+    padding: 6px;
+    text-align: center;
+  }
+  .res-val { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+  .res-lbl { font-size: 0.58rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .char-card {
+    background: var(--bg-panel-alt);
+    padding: 7px 8px;
+    border: 1px solid transparent;
+    border-left: 2px solid var(--border);
+    transition: all 0.2s;
+  }
+  .char-card.active { border-left-color: var(--primary); border-color: var(--border); background: rgba(77,163,255,0.05); }
+  .char-name { font-size: 0.78rem; font-weight: 700; }
+  .char-role { font-size: 0.64rem; color: var(--text-muted); margin-top: 2px; line-height: 1.25;}
+
+  /* Dadi e Azioni Centrali */
+  .center-panel {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--primary);
+    background: var(--bg-panel-alt);
+  }
+
+  .dice-display {
+    font-family: var(--font-mono);
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dice-display.rolling { animation: shake 0.3s infinite; }
+  @keyframes shake {
+    0% { transform: rotate(-5deg) scale(1.1); }
+    50% { transform: rotate(5deg) scale(1.1); }
+    100% { transform: rotate(-5deg) scale(1.1); }
+  }
+
+  .phase-text {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    min-height: 30px;
+  }
+
+  .main-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+
+  /* Bottoni */
+  .btn {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid transparent;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-display);
+  }
+  .btn-primary { background: var(--primary); color: #04101c; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+  .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+  
+  .btn-special { background: var(--warning-bg); border: 1px solid var(--warning); color: var(--warning); }
+  .btn-special:hover:not(:disabled) { background: var(--warning); color: #241400; }
+
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* Modali */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(3, 4, 7, 0.8);
+    backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-overlay.hidden { display: none !important; }
+
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--primary);
+    padding: 26px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,0.6);
+  }
+  .modal-box .icon { font-size: 2.2rem; margin-bottom: 12px; display: block; filter: grayscale(0.2); }
+  .modal-box h2 { font-family: var(--font-display); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-main); margin-bottom: 10px; }
+  .modal-box p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 20px; }
+
+  /* Elementi Modale Esame */
+  textarea {
+    width: 100%;
+    padding: 10px;
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    resize: none;
+    margin-bottom: 14px;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--primary); }
+
+  @media (max-width: 1100px) {
+    .board-grid { grid-template-columns: repeat(8, 1fr); }
+    .bottom-section { grid-template-columns: 1fr 1fr; }
+    .center-panel { grid-column: span 2; order: -1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  
+  <div class="top-section">
+    <h1>Dylan Max &CO <span>//</span> La Corsa ai 1000 Miliardi</h1>
+    
+    <div class="wealth-tracker">
+      <div class="wealth-header">
+        <span class="wealth-title">Patrimonio dell'Oligopolio</span>
+        <span class="wealth-value" id="wealthLabel">666 Mld</span>
+      </div>
+      <div class="bar-outer">
+        <div class="bar-inner" id="wealthBar" style="width: 66%; background: var(--danger);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="board-section">
+    <div id="board" class="board-grid"></div>
+  </div>
+
+  <div class="bottom-section">
+    <div class="panel">
+      <div class="panel-title">Federazione & Risorse</div>
+      <div class="resources-grid">
+        <div class="res-box">
+          <div class="res-val" id="timeLabel">0/20</div>
+          <div class="res-lbl">Trimestre</div>
+        </div>
+        <div class="res-box">
+          <div class="res-val" id="fundVal">140</div>
+          <div class="res-lbl">Fondo Comune</div>
+        </div>
+        <div class="res-box">
+          <div class="res-val" id="solidarityVal">12</div>
+          <div class="res-lbl">Punti Solidarietà</div>
+        </div>
+        <div class="res-box">
+          <div class="res-val" id="sectorsFreeVal" style="color:var(--success)">0/33</div>
+          <div class="res-lbl">Settori Liberati</div>
+        </div>
+      </div>
+      <div id="charList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <div class="panel center-panel">
+      <div class="panel-title">Fase di Turno</div>
+      <div id="diceResult" class="dice-display">🎲</div>
+      <div id="phaseText" class="phase-text">Premi "Lancia Dadi" per muovere la Federazione.</div>
+      
+      <div class="main-actions">
+        <button class="btn btn-primary" id="btnRollMove">🎲 Lancia Dadi (Muovi)</button>
+        <button class="btn btn-outline" id="btnAction" disabled>⚖️ Tenta Regolamentazione (2d6)</button>
+        <button class="btn btn-special" id="btnReroll" style="display:none;">🎓 Via Accademica</button>
+        <button class="btn btn-outline" id="btnEndTurn" style="color: var(--danger); border-color: var(--danger-bg);" disabled>➡ Fine Turno</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Azioni Fondo Comune</div>
+      <button class="btn btn-outline" id="btnOrganizeCampaign">🤝 Campagna (20 Fondo)</button>
+      <button class="btn btn-outline" id="btnGeneralStrike">📢 Mobilitazione (500 Fondo)</button>
+      <button class="btn btn-outline" id="btnDemocraticConstitution">📜 Riforma Antitrust (700 Fondo)</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay hidden" id="eventModal">
+  <div class="modal-box">
+    <span class="icon" id="eventIcon">📰</span>
+    <h2 id="eventTitle">Evento Geopolitico</h2>
+    <p id="eventText"></p>
+    <button class="btn btn-primary" id="btnApplyEvent">Continua</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="professorModal">
+  <div class="modal-box" id="professorModalBox">
+    <span class="icon">🎓</span>
+    <h2 style="color: var(--warning);">Commissione Esame</h2>
+    
+    <div style="background: var(--warning-bg); border: 1px solid var(--warning); padding: 10px 12px; margin-bottom: 16px; text-align: left;">
+      <p id="profDiffLabel" style="font-size: 0.75rem; font-weight: bold; color: var(--warning);"></p>
+      <p id="profStatusText" style="font-size: 0.85rem; color: var(--text-main); margin-top: 4px; transition: all 0.3s ease;"></p>
+    </div>
+    
+    <div id="profApiKeyArea" class="hidden" style="text-align: left; margin-bottom: 16px;">
+      <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 8px;">Inserisci la tua chiave API di OpenRouter (sk-or-v1-...):</p>
+      <input type="password" id="apiKeyInput" style="width: 100%; padding: 10px; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border); margin-bottom: 12px; font-family: var(--font-display); outline: none;">
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-primary" id="btnSaveApiKey" style="flex: 1;">Salva</button>
+        <button class="btn btn-outline" id="btnCancelApiKey" style="flex: 1;">Annulla</button>
+      </div>
+    </div>
+
+    <div id="profLoadingArea" class="hidden" style="text-align: center; margin-bottom: 16px;">
+      <div style="font-size: 2rem; animation: statusPulse 1.5s infinite; margin-bottom: 12px;">⏳</div>
+      <button class="btn btn-outline" id="btnCancelLoading">❌ Annulla Tentativo</button>
+    </div>
+
+    <div id="profErrorArea" class="hidden">
+      <button class="btn btn-special" id="btnRetryApi" style="margin-bottom: 8px;">🔄 Ritenta Chiamata</button>
+      <button class="btn btn-outline" id="btnCancelApi">❌ Esci e prosegui</button>
+    </div>
+
+    <div id="profQuestionArea" class="hidden" style="text-align: left; margin-bottom: 16px;">
+      <p id="profQuestionText" style="font-weight: 600; color: var(--text-main); line-height: 1.4;"></p>
+    </div>
+
+    <div id="profInputArea" class="hidden">
+      <textarea id="profAnswerInput" rows="3" placeholder="Scrivi la tua argomentazione qui..."></textarea>
+      <button class="btn btn-primary" id="btnSubmitAnswer">Invia Risposta</button>
+    </div>
+
+    <div id="profEvaluationArea" class="hidden" style="text-align: left;">
+      <p id="profEvalResult" style="font-weight: 800; font-size: 1.1rem; margin-bottom: 8px;"></p>
+      <p id="profEvalExplanation" style="font-size: 0.9rem; color: var(--text-muted);"></p>
+      <button class="btn btn-primary" id="btnCloseProfModal" style="margin-top: 16px;">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="endModal">
+  <div class="modal-box" id="endModalBox">
+    <span class="icon" id="endIcon">⚖️</span>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button class="btn btn-primary" id="btnRestart">Nuova Partita</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* DATI DI GIOCO */
+const SETTORI_TEMPLATE = [
+  {nome:"Intelligenza artificiale", emoji:"🤖", monopolio:10, domini:"Informatica, Data Science, Digital Humanities"},
+  {nome:"Internet e Cybersecurity", emoji:"🔐", monopolio:10, domini:"Ingegneria informatica"},
+  {nome:"Settore agroalimentare", emoji:"🌾", monopolio:9, domini:"Agraria, scienze della nutrizione"},
+  {nome:"Biotecnologie", emoji:"🧬", monopolio:10, domini:"Biotecnologie mediche, biotecnologie, medicina"},
+  {nome:"Industria del fashion", emoji:"👗", monopolio:7, domini:"Fashion design, moda"},
+  {nome:"Turismo spaziale", emoji:"🛸", monopolio:6, domini:"Astrofisica, ingegneria aerospaziale"},
+  {nome:"Energie fossili e rinnovabili", emoji:"⚡", monopolio:10, domini:"Ingegneria ambientale, Scienze ambientali"},
+  {nome:"Industria nucleare", emoji:"☢️", monopolio:8, domini:"Fisica"},
+  {nome:"Settore finanziario", emoji:"💹", monopolio:11, domini:"Economia, finanza"},
+  {nome:"Industria militare", emoji:"🪖", monopolio:12, domini:"Aeronautica, ingegneria meccanica, scienze militari"},
+  {nome:"Industria automobilistica", emoji:"🚗", monopolio:8, domini:"Ingegneria meccanica, automobili di lusso, ingegneria elettrica"},
+  {nome:"Telecomunicazioni", emoji:"📡", monopolio:9, domini:"Ingegneria elettronica, Fisica"},
+  {nome:"Sanità e assicurazioni", emoji:"🏥", monopolio:8, domini:"Medicina"},
+  {nome:"Edilizia e infrastrutture", emoji:"🏗️", monopolio:8, domini:"Ingegneria civile, Architettura"},
+  {nome:"Mass-media", emoji:"📰", monopolio:8, domini:"Scienze della comunicazione, Lettere"},
+  {nome:"Settore editoriale", emoji:"📚", monopolio:9, domini:"Lettere moderne, lettere classiche, filosofia"},
+  {nome:"Social media", emoji:"📱", monopolio:9, domini:"Social media management, Digital Humanities"},
+  {nome:"Risorse idriche", emoji:"💧", monopolio:9, domini:"Ingegneria ambientale"},
+  {nome:"Industria farmaceutica", emoji:"💊", monopolio:11, domini:"Farmacia, CTF"},
+  {nome:"Criptovalute", emoji:"🪙", monopolio:7, domini:"Economia, finanza"},
+  {nome:"Real Estate", emoji:"🏢", monopolio:7, domini:"Ingegneria civile, Architettura"},
+  {nome:"OGM e fast food", emoji:"🍔", monopolio:7, domini:"Scienze alimentari, agraria"},
+  {nome:"Settore pubblicitario", emoji:"📢", monopolio:8, domini:"Psicologia, scienze della comunicazione"},
+  {nome:"Istruzione", emoji:"🎓", monopolio:7, domini:"Scienze della formazione, psicologia, filosofia"},
+  {nome:"Riabilitazione e longevità", emoji:"🧖", monopolio:8, domini:"Scienze motorie"},
+  {nome:"Settore bancario", emoji:"🏦", monopolio:12, domini:"Economia, Giurisprudenza"},
+  {nome:"Industria dell'intrattenimento", emoji:"🎬", monopolio:6, domini:"Cinema, scienze dello spettacolo"},
+  {nome:"Estrazione mineraria e materie prime", emoji:"⛰️", monopolio:9, domini:"Geologia, Fisica"},
+  {nome:"E-commerce", emoji:"📦", monopolio:9, domini:"Economia, Marketing"},
+  {nome:"Public Affairs e lobbying", emoji:"💼", monopolio:10, domini:"Giurisprudenza"},
+  {nome:"Tour Operator", emoji:"✈️", monopolio:5, domini:"Lingue, scienze del turismo"},
+  {nome:"AI Ethics", emoji:"⚖️", monopolio:8, domini:"Filosofia, Digital Humanities"},
+  {nome:"Big Data e sorveglianza", emoji:"📊", monopolio:11, domini:"Informatica, Giurisprudenza"}
+];
+
+function buildSettori(){
+  return SETTORI_TEMPLATE.map((s, i) => ({ ...s, id:i, liberato:false }));
+}
+
+const PERSONAGGI_TEMPLATE = [
+  { id:0, nome:"Nia Wanjiku", ruolo:"Giornalista", descr:"+1 al tiro settori Media/Com." },
+  { id:1, nome:"Giacomo Rossi", ruolo:"Attivista", descr:"Perde solo 1 Pt Solidarietà ai fallimenti." },
+  { id:2, nome:"Marcus Chen", ruolo:"Regolatore", descr:"Liberazione = Danni a Dylan extra (20 Mld)." },
+  { id:3, nome:"Massimo Carli", ruolo:"Avvocato", descr:"Liberazione = +15 Mld Fondo Comune." },
+  { id:4, nome:"Camila Ramírez", ruolo:"Sindacalista", descr:"+1 al tiro settori Industria/Energia." },
+  { id:5, nome:"Arjun Reddy", ruolo:"Hacker Etico", descr:"Via Accademica costa la metà." }
+];
+
+const MEDIA_SECTORS = ["Mass-media","Settore editoriale","Social media","Big Data e sorveglianza","Settore pubblicitario","Industria dell'intrattenimento"];
+const INDUSTRIAL_SECTORS = ["Energie fossili e rinnovabili","Industria nucleare","Industria militare","Industria automobilistica","Estrazione mineraria e materie prime","Edilizia e infrastrutture"];
+
+function buildEventDeck(){
+  return [
+    { testo:"TAX HAVEN LEAK: Dylan perde 50 Mld.", icon:"🗞️", tone:"good", effetto:(gs)=>{ gs.wealth -= 50; } },
+    { testo:"AI BOOM: Interessi raddoppiati il prossimo trimestre.", icon:"🤖", tone:"bad", effetto:(gs)=>{ gs.doubleInterestNext = true; } },
+    { testo:"MOBILITAZIONE GLOBALE: +5 Punti Solidarietà.", icon:"📢", tone:"good", effetto:(gs)=>{ gs.solidarity += 5; } },
+    { testo:"CRISI FINANZIARIA: Dylan perde 30 Mld.", icon:"📉", tone:"good", effetto:(gs)=>{ gs.wealth -= 30; } },
+    { testo:"LOBBYING AGGRESSIVO: Dylan guadagna 40 Mld.", icon:"💼", tone:"bad", effetto:(gs)=>{ gs.wealth += 40; } },
+    { testo:"INCHIESTA GIORNALISTICA: +2 Punti Solidarietà.", icon:"🔍", tone:"good", effetto:(gs)=>{ gs.solidarity += 2; } },
+    { testo:"BUYBACK AZIONARIO: Dylan guadagna 60 Mld.", icon:"📈", tone:"bad", effetto:(gs)=>{ gs.wealth += 60; } },
+    { testo:"CLASS ACTION VINTA: Dylan -70 Mld, Fondo +20.", icon:"⚖️", tone:"good", effetto:(gs)=>{ gs.wealth -= 70; gs.fund += 20; } },
+    { testo:"BOICOTTAGGIO VIRALE: Monopolio di un settore ridotto.", icon:"📢", tone:"good", effetto:(gs)=>{ const c=gs.settori.filter(s=>!s.liberato && s.monopolio>6); if(c.length){ c[Math.floor(Math.random()*c.length)].monopolio -= 1; } } },
+    { testo:"RECESSIONE GLOBALE: Interessi dimezzati il prossimo trimestre.", icon:"🌍", tone:"good", effetto:(gs)=>{ gs.halfInterestNext = true; } }
+  ];
+}
+
+let gameState = null;
+
+function createInitialState(){
+  return {
+    quarter:0, maxQuarter:12, wealth:666, solidarity:12,
+    consecutiveSuccess:0, bonus20Awarded:false, fund:140,
+    settori:buildSettori(), eventDeck:buildEventDeck(), position:0,
+    characters:PERSONAGGI_TEMPLATE.map(p=>({...p})), activeCharIndex:0,
+    doubleInterestNext:false, halfInterestNext:false, turnStage:"awaiting_roll", 
+    gameOver:false, lastDiceMove:null, lastDiceAction:null, superScioperoUsato:false,
+    costituzioneUsata:false, democraticConstitution:false,
+    democraticConstitutionQuartersLeft:0, democraticConstitutionPenalty:0,
+    rerollUsatoNelTentativo:false, rerollAvailable:false, turnCounter:0,
+    lastSpecialMoveTurn:null, currentProfQuestion:"", profOutcomeSuccess:false
+  };
+}
+
+/* RENDERING */
+const el = {
+  timeLabel: document.getElementById('timeLabel'),
+  wealthLabel: document.getElementById('wealthLabel'),
+  wealthBar: document.getElementById('wealthBar'),
+  solidarityVal: document.getElementById('solidarityVal'),
+  fundVal: document.getElementById('fundVal'),
+  sectorsFreeVal: document.getElementById('sectorsFreeVal'),
+  board: document.getElementById('board'),
+  charList: document.getElementById('charList'),
+  phaseText: document.getElementById('phaseText'),
+  diceResult: document.getElementById('diceResult'),
+  btnRollMove: document.getElementById('btnRollMove'),
+  btnAction: document.getElementById('btnAction'),
+  btnEndTurn: document.getElementById('btnEndTurn'),
+  eventModal: document.getElementById('eventModal'),
+  eventText: document.getElementById('eventText'),
+  eventIcon: document.getElementById('eventIcon'),
+  btnApplyEvent: document.getElementById('btnApplyEvent'),
+  endModal: document.getElementById('endModal'),
+  endTitle: document.getElementById('endTitle'),
+  endText: document.getElementById('endText'),
+  endIcon: document.getElementById('endIcon'),
+  btnRestart: document.getElementById('btnRestart'),
+  btnReroll: document.getElementById('btnReroll'),
+  btnOrganizeCampaign: document.getElementById('btnOrganizeCampaign'),
+  btnGeneralStrike: document.getElementById('btnGeneralStrike'),
+  btnDemocraticConstitution: document.getElementById('btnDemocraticConstitution')
+};
+
+function renderBoard(){
+  el.board.innerHTML = "";
+  gameState.settori.forEach((s) => {
+    const cell = document.createElement('div');
+    cell.className = "cell" + (s.liberato ? " liberated" : " owned") + (s.id === gameState.position ? " current-pos" : "");
+    cell.innerHTML =
+      '<span class="emoji">'+s.emoji+'</span>' +
+      '<span class="name">'+s.nome+'</span>' +
+      '<span class="lvl">Lv. '+s.monopolio+'</span>';
+    el.board.appendChild(cell);
+  });
+}
+
+function renderCharacters(){
+  el.charList.innerHTML = "";
+  gameState.characters.forEach((c, idx) => {
+    const card = document.createElement('div');
+    card.className = "char-card" + (idx === gameState.activeCharIndex ? " active" : "");
+    card.innerHTML = `<div class="char-name">${c.nome}</div><div class="char-role">${c.ruolo} - ${c.descr}</div>`;
+    el.charList.appendChild(card);
+  });
+}
+
+function renderTracks(){
+  el.timeLabel.textContent = gameState.quarter + "/" + gameState.maxQuarter;
+  const wealthClamped = Math.max(0, Math.min(1000, gameState.wealth));
+  el.wealthLabel.textContent = wealthClamped + " Mld";
+  el.wealthBar.style.width = (wealthClamped / 1000) * 100 + "%";
+  const wealthTone = wealthClamped >= 700 ? "var(--danger)" : wealthClamped >= 400 ? "var(--warning)" : "var(--success)";
+  el.wealthBar.style.background = wealthTone;
+
+  el.solidarityVal.textContent = gameState.solidarity;
+  el.fundVal.textContent = gameState.fund;
+  const freed = gameState.settori.filter(s=>s.liberato).length;
+  el.sectorsFreeVal.textContent = freed + "/33";
+}
+
+function renderControls(){
+  const currentSector = gameState.settori[gameState.position];
+  const canAct = gameState.turnStage === "awaiting_action" && currentSector && !currentSector.liberato && gameState.solidarity > 0 && !gameState.rerollAvailable;
+
+  el.btnRollMove.disabled = gameState.turnStage !== "awaiting_roll" || gameState.gameOver;
+  el.btnAction.disabled = !canAct || gameState.gameOver;
+  el.btnEndTurn.disabled = gameState.turnStage === "awaiting_roll" || gameState.gameOver;
+
+  if(gameState.turnStage === "awaiting_roll"){
+    el.phaseText.textContent = "È il turno di " + gameState.characters[gameState.activeCharIndex].nome + ". Lancia i dadi.";
+  } else if(gameState.turnStage === "awaiting_action"){
+    if(currentSector && currentSector.liberato){
+      el.phaseText.textContent = "Settore già liberato. Passa il turno.";
+    } else if(gameState.solidarity <= 0){
+      el.phaseText.textContent = "Solidarietà esaurita. Passa il turno.";
+    } else if(gameState.rerollAvailable){
+      el.phaseText.textContent = "Tentativo fallito! Puoi tentare la Via Accademica.";
+    } else {
+      el.phaseText.textContent = "Posizione: " + currentSector.nome + ". Tenta la regolamentazione.";
+    }
+  } else if(gameState.turnStage === "awaiting_endturn"){
+    el.phaseText.textContent = (currentSector && currentSector.liberato) ? "Successo! Termina il turno." : "Azione completata o fallita. Termina il turno.";
+  }
+
+  const activeChar = gameState.characters[gameState.activeCharIndex];
+  const rerollCostNow = activeChar ? (activeChar.cheapReroll ? 35 : 70) : 70;
+  el.btnReroll.textContent = "🎓 Via Accademica (" + rerollCostNow + " Fondo)";
+  el.btnReroll.style.display = gameState.rerollAvailable ? "block" : "none";
+  el.btnReroll.disabled = !gameState.rerollAvailable || gameState.fund < rerollCostNow || gameState.gameOver;
+  
+  el.btnOrganizeCampaign.disabled = gameState.fund < 20 || gameState.gameOver;
+  const specialCooldownActive = (gameState.lastSpecialMoveTurn !== null && (gameState.turnCounter - gameState.lastSpecialMoveTurn) < 2);
+  el.btnGeneralStrike.disabled = gameState.fund < 500 || gameState.solidarity < 5 || gameState.superScioperoUsato || gameState.gameOver || specialCooldownActive;
+  el.btnDemocraticConstitution.disabled = gameState.fund < 700 || gameState.costituzioneUsata || gameState.gameOver || specialCooldownActive;
+}
+
+function renderAll(){
+  renderTracks();
+  renderBoard();
+  renderCharacters();
+  renderControls();
+}
+
+/* LOGICA DI GIOCO */
+function rollDie(){ return Math.floor(Math.random()*6)+1; }
+
+function animateDiceRoll(onComplete, isTwoDice = false){
+  const tickMs = 100;
+  const totalDurationMs = isTwoDice ? 3500 : 2200; 
+  const totalTicks = Math.round(totalDurationMs / tickMs);
+  el.diceResult.classList.add('rolling');
+  let ticks = 0;
+  const interval = setInterval(() => {
+    el.diceResult.textContent = isTwoDice ? `🎲${rollDie()} 🎲${rollDie()}` : `🎲${rollDie()}`;
+    ticks++;
+    if(ticks >= totalTicks){
+      clearInterval(interval);
+      el.diceResult.classList.remove('rolling');
+      const d1 = rollDie();
+      if(isTwoDice){
+        const d2 = rollDie();
+        el.diceResult.textContent = `${d1} + ${d2} = ${d1+d2}`;
+        onComplete(d1+d2);
+      } else {
+        el.diceResult.textContent = `🎲 ${d1}`;
+        onComplete(d1);
+      }
+    }
+  }, tickMs);
+}
+
+function startQuarterPhases(){
+  if(gameState.fund >= 15){ gameState.fund -= 15; }
+  else { gameState.fund = 0; gameState.solidarity = Math.max(0, gameState.solidarity - 3); }
+
+  const freeSectors = gameState.settori.filter(s=>!s.liberato).length;
+  const constitutionActive = gameState.democraticConstitution && gameState.democraticConstitutionQuartersLeft > 0;
+  let baseInterest = constitutionActive ? Math.floor(freeSectors * 3.5) : (freeSectors * 7);
+  let interest = baseInterest;
+  if(gameState.doubleInterestNext){ interest *= 2; gameState.doubleInterestNext = false; }
+  if(gameState.halfInterestNext){ interest = Math.floor(interest/2); gameState.halfInterestNext = false; }
+  
+  gameState.wealth += interest;
+
+  if(constitutionActive){
+    if(gameState.democraticConstitutionPenalty > 0) gameState.wealth -= gameState.democraticConstitutionPenalty;
+    gameState.democraticConstitutionPenalty = Math.max(0, gameState.democraticConstitutionPenalty - 1);
+    gameState.democraticConstitutionQuartersLeft--;
+  }
+
+  checkGameOver();
+  if(gameState.gameOver) { renderAll(); return; }
+  renderAll(); 
+  drawEvent();
+}
+
+function drawEvent(){
+  const card = gameState.eventDeck[Math.floor(Math.random()*gameState.eventDeck.length)];
+  gameState.pendingEvent = card;
+  el.eventText.textContent = card.testo;
+  el.eventIcon.textContent = card.icon;
+  el.eventModal.classList.remove('hidden');
+}
+
+el.btnApplyEvent.addEventListener('click', () => {
+  if(gameState.pendingEvent) gameState.pendingEvent.effetto(gameState);
+  gameState.pendingEvent = null;
+  el.eventModal.classList.add('hidden');
+  gameState.turnStage = "awaiting_roll";
+  checkGameOver();
+  renderAll();
+});
+
+el.btnRollMove.addEventListener('click', handleRollMove);
+el.btnAction.addEventListener('click', handleAction);
+
+function handleRollMove(){
+  if(gameState.turnStage !== "awaiting_roll" || gameState.gameOver) return;
+  gameState.rerollAvailable = false;
+  el.btnRollMove.disabled = true;
+
+  animateDiceRoll(finalRoll => {
+    let targetPos = (gameState.position + finalRoll) % gameState.settori.length;
+    let skipped = 0;
+    while(gameState.settori[targetPos].liberato && skipped < gameState.settori.length){
+      targetPos = (targetPos + 1) % gameState.settori.length;
+      skipped++;
+    }
+    gameState.position = targetPos;
+    gameState.turnStage = "awaiting_action";
+    renderAll();
+  });
+}
+
+function handleAction(){
+  if(gameState.turnStage !== "awaiting_action" || gameState.gameOver) return;
+  const character = gameState.characters[gameState.activeCharIndex];
+  const sector = gameState.settori[gameState.position];
+  
+  gameState.solidarity -= 1; 
+  el.btnAction.disabled = true;
+
+  animateDiceRoll(diceSum => {
+    let bonus = 0;
+    if(character.mediaBonus && MEDIA_SECTORS.includes(sector.nome)) bonus += 1;
+    if(character.industrialBonus && INDUSTRIAL_SECTORS.includes(sector.nome)) bonus += 1;
+    
+    const totalRoll = diceSum + bonus;
+    if(totalRoll >= sector.monopolio){
+      applySuccess(sector, character);
+    } else {
+      gameState.rerollAvailable = true;
+      renderAll();
+    }
+  }, true);
+}
+
+function applySuccess(sector, character){
+  sector.liberato = true;
+  let damage = 70 + (character.extraDamage ? 20 : 0);
+  gameState.wealth -= damage;
+  gameState.fund += damage + (character.extraFund || 0);
+  
+  gameState.rerollAvailable = false;
+  gameState.consecutiveSuccess = (gameState.consecutiveSuccess || 0) + 1;
+  if(gameState.consecutiveSuccess % 2 === 0) gameState.solidarity += 4;
+  
+  if(!gameState.bonus20Awarded && gameState.settori.filter(s => s.liberato).length > 20){
+    gameState.bonus20Awarded = true;
+    gameState.fund += 150;
+  }
+  
+  gameState.turnStage = "awaiting_endturn";
+  checkGameOver();
+  renderAll();
+}
+
+function applyFailure(character){
+  gameState.solidarity = Math.max(0, gameState.solidarity - (character.softFail ? 1 : 2));
+  gameState.rerollAvailable = false;
+  gameState.consecutiveSuccess = 0;
+  gameState.turnStage = "awaiting_endturn";
+  checkGameOver();
+  renderAll();
+}
+
+/* AZIONI PANNELLO DESTRA */
+el.btnOrganizeCampaign.addEventListener('click', () => {
+  if(gameState.fund >= 20) { gameState.fund -= 20; gameState.solidarity += 2; renderAll(); }
+});
+
+el.btnGeneralStrike.addEventListener('click', () => {
+  if(gameState.fund >= 500 && gameState.solidarity >= 5 && !gameState.superScioperoUsato) {
+    gameState.fund -= 500; gameState.solidarity -= 5;
+    gameState.superScioperoUsato = true;
+    gameState.lastSpecialMoveTurn = gameState.turnCounter;
+    
+    const targets = gameState.settori.filter(s => !s.liberato && s.monopolio <= 7).sort((a,b) => a.monopolio - b.monopolio).slice(0, 3);
+    targets.forEach(s => { s.liberato = true; gameState.wealth -= 50; gameState.fund += 25; });
+    
+    checkGameOver();
+    renderAll();
+  }
+});
+
+el.btnDemocraticConstitution.addEventListener('click', () => {
+  if(gameState.fund >= 700 && !gameState.costituzioneUsata) {
+    gameState.fund -= 700; gameState.wealth -= 100;
+    gameState.costituzioneUsata = true; gameState.democraticConstitution = true;
+    gameState.democraticConstitutionQuartersLeft = 5; gameState.democraticConstitutionPenalty = 99;
+    gameState.lastSpecialMoveTurn = gameState.turnCounter;
+    renderAll();
+  }
+});
+
+el.btnEndTurn.addEventListener('click', () => {
+  gameState.rerollAvailable = false;
+  gameState.turnCounter++;
+  gameState.activeCharIndex++;
+  if(gameState.activeCharIndex >= gameState.characters.length){
+    gameState.activeCharIndex = 0;
+    gameState.quarter++;
+    if(gameState.quarter >= gameState.maxQuarter) { checkGameOver(); renderAll(); return; }
+    gameState.turnStage = "awaiting_roll";
+    startQuarterPhases();
+    return;
+  }
+  gameState.turnStage = "awaiting_roll";
+  renderAll();
+});
+
+function checkGameOver(){
+  if(gameState.gameOver) return true;
+  if(gameState.wealth <= 10) { endGame(true); return true; }
+  if(gameState.wealth >= 1000 || gameState.quarter >= gameState.maxQuarter) { endGame(false); return true; }
+  return false;
+}
+
+function endGame(victory){
+  gameState.gameOver = true;
+  el.endModal.classList.remove('hidden');
+  el.endTitle.textContent = victory ? "VITTORIA DELLA FEDERAZIONE" : "SCONFITTA TOTALE";
+  el.endText.textContent = victory ? "Il patrimonio dell'Oligopolio è stato distrutto." : "L'Oligopolio ha preso il controllo totale.";
+  renderAll();
+}
+
+el.btnRestart.addEventListener('click', () => { el.endModal.classList.add('hidden'); initGame(); });
+
+
+/* LOGICA ESAME E API */
+let currentAbortController = null;
+let profPendingAction = null; 
+let profPendingRetry = null;
+
+// ORDINE DI PRIORITÀ AGGIORNATO DEI MODELLI
+const EXAM_MODELS = [
+  "openai/gpt-oss-120b:free",
+  "nvidia/nemotron-3-super-120b-a12b:free",
+  "qwen/qwen3-next-80b-a3b-instruct:free",
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free"
+];
+
+const LIVELLI_DIFFICOLTA = [
+  "ELEMENTARE", "COMMON KNOWLEDGE", "GINNASIO", "DIPLOMA", 
+  "UNIVERSITA' DELLA VITA", "STUDENTE FUORI CORSO", "LAUREATO"
+];
+
+function getDifficultyLevel(monopolio) {
+  let target;
+  if (monopolio <= 6) target = "ELEMENTARE";
+  else if (monopolio === 7) target = "COMMON KNOWLEDGE";
+  else if (monopolio === 8) target = "GINNASIO";
+  else if (monopolio === 9) target = "DIPLOMA";
+  else if (monopolio === 10) target = "UNIVERSITA' DELLA VITA";
+  else if (monopolio === 11) target = "STUDENTE FUORI CORSO";
+  else target = "LAUREATO";
+
+  // 60% di probabilità di estrarre la difficoltà corrispondente al livello, 40% del tutto casuale
+  const roll = Math.random();
+  if (roll < 0.60) {
+    return target;
+  } else {
+    const idx = Math.floor(Math.random() * LIVELLI_DIFFICOLTA.length);
+    return LIVELLI_DIFFICOLTA[idx];
+  }
+}
+
+function setProfSection(visibleId){
+  ["profErrorArea","profQuestionArea","profInputArea","profEvaluationArea","profLoadingArea","profApiKeyArea"].forEach(id=>{
+    const node = document.getElementById(id);
+    if(id === visibleId) node.classList.remove('hidden');
+    else node.classList.add('hidden');
+  });
+}
+
+function getApiKeyAsync() {
+  return new Promise((resolve) => {
+    let key = localStorage.getItem('openrouter_api_key');
+    if(key) { resolve(key); return; }
+    
+    setProfSection('profApiKeyArea');
+    document.getElementById('apiKeyInput').value = "";
+    document.getElementById('profStatusText').textContent = "È richiesta una chiave API di OpenRouter per l'Esame.";
+
+    document.getElementById('btnSaveApiKey').onclick = () => {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if(val) {
+        localStorage.setItem('openrouter_api_key', val);
+        resolve(val);
+      }
+    };
+    document.getElementById('btnCancelApiKey').onclick = () => {
+      resolve(null);
+    };
+  });
+}
+
+function parseJsonSafely(text){
+  const cleaned = text.replace(/```json|```/g, "").trim();
+  try { return JSON.parse(cleaned); } catch(e){ return null; }
+}
+
+async function callOpenRouterModel(model, messages, signal){
+  const apiKey = await getApiKeyAsync();
+  if(!apiKey) {
+    const e = new Error("Operazione annullata (Nessuna chiave API inserita).");
+    e.isCancel = true;
+    throw e;
+  }
+
+  let response;
+  try {
+    response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + apiKey,
+        // Intestazioni aggiunte per prevenire il blocco da parte dei filtri anti-spam
+        "HTTP-Referer": window.location.href, 
+        "X-Title": "Dylan Max &CO" 
+      },
+      body: JSON.stringify({ model, messages, temperature: 0.8 }),
+      signal: signal
+    });
+  } catch(networkErr){
+    if(networkErr.name === 'AbortError') {
+      throw networkErr; 
+    }
+    throw new Error("Connessione alla rete non riuscita. Controlla la connessione internet.");
+  }
+
+  if(!response.ok){
+    if(response.status === 401 || response.status === 403){
+      localStorage.removeItem('openrouter_api_key');
+      const err = new Error("Chiave API non valida o scaduta. Verrà richiesta di nuovo al prossimo tentativo.");
+      err.fatal = true;
+      throw err;
+    }
+    throw new Error("Modello " + model + " non disponibile (codice " + response.status + ").");
+  }
+
+  const data = await response.json();
+  const text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if(!text) throw new Error("Risposta vuota o malformata dal modello " + model + ".");
+  return text;
+}
+
+async function callOpenRouter(messages, timeoutMs, slowCallback){
+  let lastError = null;
+
+  for(let i = 0; i < EXAM_MODELS.length; i++){
+    currentAbortController = new AbortController();
+    let isTimeout = false;
+    
+    const timeoutId = setTimeout(() => {
+      isTimeout = true;
+      if (currentAbortController) currentAbortController.abort();
+    }, timeoutMs);
+    
+    let slowId = null;
+    if(slowCallback){
+      slowId = setTimeout(() => { slowCallback(); }, 12000);
+    }
+
+    try {
+      const raw = await callOpenRouterModel(EXAM_MODELS[i], messages, currentAbortController.signal);
+      clearTimeout(timeoutId);
+      if(slowId) clearTimeout(slowId);
+      return raw;
+    } catch(err){
+      clearTimeout(timeoutId);
+      if(slowId) clearTimeout(slowId);
+      
+      if(err.name === 'AbortError' || err.name === 'TimeoutError') {
+        if(isTimeout) {
+          lastError = new Error("Timeout: il modello " + EXAM_MODELS[i] + " sta impiegando troppo tempo. Ritento con il successivo...");
+          continue; 
+        } else {
+          const e = new Error("Richiesta annullata dall'utente.");
+          e.isCancel = true;
+          throw e;
+        }
+      }
+      
+      if(err.isCancel) throw err; 
+      lastError = err;
+      if(err.fatal) break; 
+    }
+  }
+  throw lastError || new Error("I server sono sovraccarichi o in timeout prolungato. Prova a ritentare.");
+}
+
+function showProfError(message, retryFn){
+  profPendingRetry = retryFn;
+  document.getElementById('profDiffLabel').textContent = "ERRORE DI CONNESSIONE";
+  document.getElementById('profStatusText').textContent = message;
+  setProfSection('profErrorArea');
+}
+
+function cancelAndRefund() {
+  document.getElementById('professorModal').classList.add('hidden');
+  if (profPendingAction === 'request') {
+    const c = gameState.characters[gameState.activeCharIndex];
+    const cost = c.cheapReroll ? 35 : 70;
+    gameState.fund += cost;
+  }
+  renderAll();
+}
+
+async function requestExamQuestion(){
+  const sector = gameState.settori[gameState.position];
+  document.getElementById('profDiffLabel').textContent = "COMMISSIONE ESAME — " + sector.nome.toUpperCase();
+  document.getElementById('profStatusText').textContent = "Il professore sta pensando a una domanda...";
+  
+  profPendingAction = 'request';
+  setProfSection('profLoadingArea');
+
+  const diffLevel = getDifficultyLevel(sector.monopolio);
+
+  try{
+    const raw = await callOpenRouter([
+      { 
+        role: "system", 
+        content: "Sei un professore universitario italiano equo e di ampie vedute. Il tuo obiettivo è testare le basi concettuali e il ragionamento logico, non la memoria fotografica. Formula domande chiare e in generale decisamente più semplici, discorsive e accessibili rispetto agli standard accademici classici, adatte a un pubblico ampio pur rispettando i livelli indicati. Rispondi SOLO con un oggetto JSON valido, senza testo o markdown aggiuntivo."
+      },
+      { 
+        role: "user", 
+        content: `Formula una singola domanda d'esame orale, breve e diretta, su uno di questi ambiti: ${sector.domini}. \n\nREGOLA FONDAMENTALE: Il livello di difficoltà richiesto per questa domanda è esattamente: '${diffLevel}'. Adatta la complessità a questo livello, ma abbassa leggermente il tiro rendendo la domanda ancora più basilare, accessibile e meno accademica del solito (evita nozionismo oscuro). Se l'ambito indicato ti sembra troppo iper-specifico, allarga sempre il tema alla macro-disciplina generale associata. \n\nRispondi SOLO con un oggetto JSON valido nella forma esatta: {"domanda": "...", "difficolta": "${diffLevel}"}.` 
+      }
+    ], 12000);
+
+    const parsed = parseJsonSafely(raw);
+    const domanda = (parsed && parsed.domanda) ? parsed.domanda : raw.trim();
+    let difficolta = (parsed && parsed.difficolta) ? parsed.difficolta : diffLevel;
+
+    gameState.currentProfQuestion = domanda;
+
+    document.getElementById('profStatusText').textContent = "Rispondi con un'argomentazione sintetica e logica.";
+    document.getElementById('profQuestionText').innerHTML = "<span style='font-size:0.75rem; color:var(--primary); text-transform:uppercase;'>Livello: " + difficolta + "</span><br><br>" + domanda;
+    document.getElementById('profAnswerInput').value = "";
+    
+    setProfSection('profQuestionArea');
+    document.getElementById('profInputArea').classList.remove('hidden');
+  } catch(err){
+    if(err.isCancel) {
+      cancelAndRefund();
+    } else {
+      showProfError(err.message || "Impossibile contattare la Commissione.", requestExamQuestion);
+    }
+  }
+}
+
+async function submitExamAnswer(){
+  const answerInput = document.getElementById('profAnswerInput');
+  const answer = answerInput.value.trim();
+  if(!answer) return;
+
+  const sector = gameState.settori[gameState.position];
+  document.getElementById('profStatusText').textContent = "Il professore sta valutando la tua risposta...";
+  
+  profPendingAction = 'submit';
+  setProfSection('profLoadingArea');
+
+  try{
+    const raw = await callOpenRouter([
+      { 
+        role: "system", 
+        content: "Sei un professore universitario italiano imparziale e attento al ragionamento logico. Valuta la risposta soppesando il buon senso e lo sforzo argomentativo, ma non ignorare completamente le imperfezioni formali o terminologiche evidenti. Boccia fermamente la risposta se risulta inesatta nei concetti basilari, incompleta, del tutto priva di logica o palesemente scollegata dal tema. Rispondi SOLO con un oggetto JSON valido nella forma esatta: {\"corretto\": true, \"spiegazione\": \"...\"} oppure {\"corretto\": false, \"spiegazione\": \"...\"}." 
+      },
+      { 
+        role: "user", 
+        content: "Domanda: " + gameState.currentProfQuestion + "\nAmbiti: " + sector.domini + "\nRisposta dello studente: " + answer + "\nEsprimendo il tuo verdetto in italiano, questa è una risposta sufficientemente argomentata e logicamente corretta?" 
+      }
+    ], 15000, () => {
+      document.getElementById('profStatusText').textContent = "La tua risposta ha messo in difficoltà il professore (valutazione in corso)...";
+    });
+
+    const parsed = parseJsonSafely(raw);
+    const corretto = parsed ? !!parsed.corretto : false;
+    const spiegazione = (parsed && parsed.spiegazione) ? parsed.spiegazione : raw.trim();
+
+    gameState.profOutcomeSuccess = corretto;
+    document.getElementById('profEvalResult').textContent = corretto ? "✔ Argomentazione accettata" : "✘ Argomentazione respinta";
+    document.getElementById('profEvalResult').style.color = corretto ? "var(--success)" : "var(--danger)";
+    document.getElementById('profEvalExplanation').textContent = spiegazione;
+    
+    setProfSection('profEvaluationArea');
+  } catch(err){
+    if(err.isCancel) {
+      document.getElementById('profStatusText').textContent = "Rispondi con un'argomentazione sintetica e logica.";
+      setProfSection('profQuestionArea');
+      document.getElementById('profInputArea').classList.remove('hidden');
+    } else {
+      showProfError(err.message || "Impossibile contattare la Commissione.", submitExamAnswer);
+    }
+  }
+}
+
+el.btnReroll.addEventListener('click', () => {
+  const c = gameState.characters[gameState.activeCharIndex];
+  const cost = c.cheapReroll ? 35 : 70;
+  if(gameState.fund < cost) return;
+  gameState.fund -= cost;
+  document.getElementById('professorModal').classList.remove('hidden');
+  requestExamQuestion();
+  renderAll();
+});
+
+document.getElementById('btnSubmitAnswer').addEventListener('click', submitExamAnswer);
+
+document.getElementById('btnRetryApi').addEventListener('click', () => {
+  if(profPendingRetry) profPendingRetry();
+});
+
+document.getElementById('btnCloseProfModal').addEventListener('click', () => {
+  document.getElementById('professorModal').classList.add('hidden');
+  if(gameState.profOutcomeSuccess) applySuccess(gameState.settori[gameState.position], gameState.characters[gameState.activeCharIndex]);
+  else applyFailure(gameState.characters[gameState.activeCharIndex]);
+});
+
+document.getElementById('btnCancelLoading').addEventListener('click', () => {
+  if(currentAbortController) {
+    currentAbortController.abort();
+  }
+});
+
+document.getElementById('btnCancelApi').addEventListener('click', () => {
+  cancelAndRefund();
+});
+
+function initGame(){
+  gameState = createInitialState();
+  el.diceResult.textContent = "🎲";
+  el.endModal.classList.add('hidden');
+  el.eventModal.classList.add('hidden');
+  document.getElementById('professorModal').classList.add('hidden');
+  renderAll();
+}
+
+initGame();
+})();
+</script>
+</body>
+</html>
